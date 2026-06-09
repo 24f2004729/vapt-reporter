@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+venv/
+.env
+backend/generated/
+node_modules/
+build/
+.env.local
+.DS_Store

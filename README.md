@@ -119,9 +119,3 @@ nmap -sV -sC -oX test_scan.xml scanme.nmap.org
 
 # Upload at Step 2, or paste into the text area
 ```
-
----
-
-## Author
-
-Built during internship at **Bharat Electronics Limited (BEL)** — directly supports VAPT workflow using Nmap, Nessus, and Burp Suite Pro.

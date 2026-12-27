@@ -18,15 +18,16 @@ const SEV_ORDER = { CRITICAL: 0, HIGH: 1, MEDIUM: 2, LOW: 3, INFO: 4 };
 // ---------------------------------------------------------------------------
 // Stat card
 // ---------------------------------------------------------------------------
-function StatCard({ label, value, icon: Icon, colour }) {
+function StatCard({ label, sub, value, icon: Icon, colour }) {
   return (
-    <div className="bg-slate-800 rounded-xl p-4 border border-slate-700 flex items-center gap-4">
-      <div className={`p-2.5 rounded-lg ${colour}`}>
+    <div className="bg-slate-900/90 rounded-2xl p-4 border border-slate-800/90 shadow-lg shadow-black/20 flex items-center gap-4">
+      <div className={`p-2.5 rounded-xl shadow-md ${colour}`}>
         <Icon size={18} className="text-white" />
       </div>
-      <div>
-        <div className="text-2xl font-bold text-white">{value}</div>
-        <div className="text-slate-400 text-xs">{label}</div>
+      <div className="min-w-0">
+        <div className="text-2xl font-bold text-white tabular-nums leading-tight">{value}</div>
+        <div className="text-slate-400 text-xs truncate">{label}</div>
+        {sub && <div className="text-[10px] text-slate-500 mt-0.5 tabular-nums truncate">{sub}</div>}
       </div>
     </div>
   );
@@ -107,7 +108,7 @@ export default function GenerateReport() {
       </div>
 
       {/* Engagement summary */}
-      <div className="bg-slate-800 rounded-xl p-5 border border-slate-700 mb-5">
+      <div className="bg-slate-900/90 rounded-2xl p-5 border border-slate-800/90 shadow-lg shadow-black/20 mb-5">
         <h3 className="text-white font-semibold text-sm uppercase tracking-wider mb-3">
           Engagement Summary
         </h3>
@@ -133,11 +134,11 @@ export default function GenerateReport() {
         <StatCard label="Total Findings" value={findings.length}   icon={FileText}     colour="bg-blue-600" />
         <StatCard label="Critical"       value={sevCounts.CRITICAL} icon={AlertTriangle} colour="bg-red-600"  />
         <StatCard label="High"           value={sevCounts.HIGH}     icon={Shield}        colour="bg-orange-600" />
-        <StatCard label="Medium + Low"   value={(sevCounts.MEDIUM||0)+(sevCounts.LOW||0)} icon={BarChart2} colour="bg-yellow-600" />
+        <StatCard label="Med / Low / Info" sub={`${sevCounts.MEDIUM||0} Med · ${sevCounts.LOW||0} Low · ${sevCounts.INFO||0} Info`} value={(sevCounts.MEDIUM||0)+(sevCounts.LOW||0)+(sevCounts.INFO||0)} icon={BarChart2} colour="bg-amber-600" />
       </div>
 
       {/* Severity breakdown */}
-      <div className="bg-slate-800 rounded-xl p-5 border border-slate-700 mb-5">
+      <div className="bg-slate-900/90 rounded-2xl p-5 border border-slate-800/90 shadow-lg shadow-black/20 mb-5">
         <h3 className="text-white font-semibold text-sm uppercase tracking-wider mb-3">
           Finding Breakdown
         </h3>
@@ -148,9 +149,9 @@ export default function GenerateReport() {
             return (
               <div key={sev} className="flex items-center gap-3">
                 <div className="w-20 shrink-0"><SeverityBadge severity={sev} /></div>
-                <div className="flex-1 bg-slate-700 rounded-full h-2">
+                <div className="flex-1 bg-slate-950 border border-slate-800 rounded-full h-2.5 overflow-hidden">
                   <div
-                    className="h-2 rounded-full transition-all duration-500"
+                    className="h-full rounded-full transition-all duration-500"
                     style={{
                       width: `${pct}%`,
                       background: {
@@ -160,18 +161,18 @@ export default function GenerateReport() {
                     }}
                   />
                 </div>
-                <div className="w-8 text-right text-white text-sm font-semibold shrink-0">{count}</div>
+                <div className="w-16 text-right text-sm shrink-0 tabular-nums"><span className="text-white font-semibold">{count}</span> <span className="text-slate-500 text-xs">({Math.round(pct)}%)</span></div>
               </div>
             );
           })}
         </div>
 
         {/* Tool breakdown */}
-        <div className="mt-4 pt-4 border-t border-slate-700">
+        <div className="mt-4 pt-4 border-t border-slate-800/80">
           <div className="text-slate-400 text-xs mb-2 uppercase tracking-wider">By Tool</div>
           <div className="flex flex-wrap gap-2">
             {Object.entries(toolCounts).map(([tool, count]) => (
-              <div key={tool} className="bg-slate-700 rounded-lg px-3 py-1 text-xs">
+              <div key={tool} className="bg-slate-950/80 border border-slate-800 rounded-lg px-3 py-1 text-xs tabular-nums">
                 <span className="text-slate-400">{tool}: </span>
                 <span className="text-white font-semibold">{count}</span>
               </div>
@@ -181,7 +182,7 @@ export default function GenerateReport() {
       </div>
 
       {/* Report sections included */}
-      <div className="bg-slate-800 rounded-xl p-5 border border-slate-700 mb-5">
+      <div className="bg-slate-900/90 rounded-2xl p-5 border border-slate-800/90 shadow-lg shadow-black/20 mb-5">
         <h3 className="text-white font-semibold text-sm uppercase tracking-wider mb-3">
           Report Sections
         </h3>
@@ -234,7 +235,7 @@ export default function GenerateReport() {
         <button
           onClick={handleGenerate}
           disabled={downloading || findings.length === 0}
-          className="flex items-center gap-2 bg-blue-600 hover:bg-blue-500 text-white px-8 py-2.5 rounded-lg font-semibold transition-colors disabled:opacity-50"
+          className="flex items-center gap-2 bg-blue-600 hover:bg-blue-500 text-white px-8 py-2.5 rounded-xl font-semibold shadow-lg shadow-blue-600/20 transition-all disabled:opacity-50"
         >
           {downloading ? (
             <><Loader size={16} className="animate-spin" /> Generating PDF…</>

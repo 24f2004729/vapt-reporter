@@ -1,5 +1,9 @@
 # VAPT Report Generator
 
+[![Live on Vercel](https://img.shields.io/badge/Vercel-Live%20Demo-black?style=flat&logo=vercel&logoColor=white)](https://vapt-reporter-web.vercel.app)
+
+> **Live Demo:** [https://vapt-reporter-web.vercel.app](https://vapt-reporter-web.vercel.app) (React 18 frontend + Flask/ReportLab backend deployed via Vercel Services; stateless, zero setup required)
+
 A full stack web application that parses scan output from **Nmap**, **Nessus**, and **Burp Suite Pro** and generates a professional PDF penetration test report — in 4 steps.
 
 ---

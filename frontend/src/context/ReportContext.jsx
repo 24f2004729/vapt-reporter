@@ -103,6 +103,15 @@ function reducer(state, action) {
     case "SET_ERROR":
       return { ...state, error: action.payload };
 
+    case "RESET_ALL":
+      return {
+        ...initialState,
+        engagement: {
+          ...initialState.engagement,
+          report_date: new Date().toISOString().slice(0, 10),
+        },
+      };
+
     default:
       return state;
   }
@@ -122,13 +131,14 @@ export function ReportProvider({ children }) {
   const setStep          = (s)      => dispatch({ type: "SET_STEP",             payload: s });
   const setGenerating    = (b)      => dispatch({ type: "SET_GENERATING",       payload: b });
   const setError         = (e)      => dispatch({ type: "SET_ERROR",            payload: e });
+  const resetAll         = ()       => dispatch({ type: "RESET_ALL" });
 
   return (
     <ReportContext.Provider value={{
       ...state,
       setEngagement, setParsedFindings,
       addManualFinding, updateFinding, deleteFinding,
-      setStep, setGenerating, setError,
+      setStep, setGenerating, setError, resetAll,
     }}>
       {children}
     </ReportContext.Provider>

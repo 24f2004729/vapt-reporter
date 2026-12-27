@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<NessusClientData_v2>
+  <Report name="Meridian FinTech External &amp; DMZ Scan (Demo)">
+    <ReportHost name="203.0.113.10">
+      <HostProperties>
+        <tag name="host-ip">203.0.113.10</tag>
+        <tag name="host-fqdn">edge-web-01.meridian.example.com</tag>
+        <tag name="operating-system">Ubuntu Linux 22.04 LTS</tag>
+      </HostProperties>
+      <ReportItem port="8443" svc_name="https" protocol="tcp" severity="4" pluginID="156001" pluginName="Apache Log4j 2.x Remote Code Execution (Log4Shell)">
+        <synopsis>A Java logging library installed on the remote host is affected by an unauthenticated remote code execution vulnerability.</synopsis>
+        <description>The remote service bundles Apache Log4j 2.14.1, which evaluates JNDI lookups in untrusted request headers such as User-Agent and X-Api-Version, enabling arbitrary remote code execution.</description>
+        <solution>Upgrade Apache Log4j to version 2.17.1 or later and set log4j2.formatMsgNoLookups=true across all JVM services.</solution>
+        <cvss3_base_score>9.8</cvss3_base_score>
+        <cvss3_vector>CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H</cvss3_vector>
+        <cve>CVE-2021-44228</cve>
+        <plugin_output>Detected log4j-core-2.14.1.jar in /opt/meridian-api/lib/; outbound DNS callback observed during safe non-destructive verification.</plugin_output>
+      </ReportItem>
+      <ReportItem port="443" svc_name="https" protocol="tcp" severity="3" pluginID="183142" pluginName="curl SOCKS5 Heap Buffer Overflow (CVE-2023-38545)">
+        <synopsis>The installed version of libcurl is vulnerable to a heap-based buffer overflow.</synopsis>
+        <description>Worker containers ship curl 8.2.1, which mishandles long hostnames when using SOCKS5h proxies, allowing memory corruption or denial of service.</description>
+        <solution>Upgrade curl and libcurl to version 8.4.0 or later and rebuild all affected container images.</solution>
+        <cvss3_base_score>8.8</cvss3_base_score>
+        <cvss3_vector>CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H</cvss3_vector>
+        <cve>CVE-2023-38545</cve>
+        <plugin_output>Installed version: 8.2.1-0ubuntu1. Fixed version: 8.4.0-1.</plugin_output>
+      </ReportItem>
+      <ReportItem port="22" svc_name="ssh" protocol="tcp" severity="2" pluginID="70658" pluginName="SSH Server CBC Mode Ciphers Enabled">
+        <synopsis>The SSH server supports weak CBC-mode encryption ciphers.</synopsis>
+        <description>OpenSSH accepts legacy CBC-mode ciphers (aes128-cbc, aes256-cbc), which are susceptible to plaintext recovery attacks under certain conditions.</description>
+        <solution>Disable CBC-mode ciphers in /etc/ssh/sshd_config and enforce AEAD ciphers (chacha20-poly1305@openssh.com, aes256-gcm@openssh.com).</solution>
+        <cvss3_base_score>5.3</cvss3_base_score>
+        <cvss3_vector>CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:N/A:N</cvss3_vector>
+        <cve>CVE-2008-5161</cve>
+        <plugin_output>Weak ciphers offered: aes128-cbc, aes192-cbc, aes256-cbc</plugin_output>
+      </ReportItem>
+      <ReportItem port="443" svc_name="https" protocol="tcp" severity="1" pluginID="157288" pluginName="TLS Version 1.0 and 1.1 Protocol Deprecated">
+        <synopsis>The remote TLS endpoint supports deprecated protocol versions.</synopsis>
+        <description>Legacy TLS 1.0 and TLS 1.1 handshakes remain enabled on port 443, failing PCI-DSS and modern transport security baselines.</description>
+        <solution>Disable TLS 1.0 and TLS 1.1 in the reverse proxy configuration and enforce TLS 1.2 or TLS 1.3 only.</solution>
+        <cvss3_base_score>3.7</cvss3_base_score>
+        <cvss3_vector>CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:N/A:N</cvss3_vector>
+        <plugin_output>Negotiated protocols: TLSv1.0, TLSv1.1, TLSv1.2, TLSv1.3</plugin_output>
+      </ReportItem>
+    </ReportHost>
+  </Report>
+</NessusClientData_v2>

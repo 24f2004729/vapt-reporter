@@ -8,18 +8,20 @@
 
 import { useState } from "react";
 import { useReport } from "../context/ReportContext";
-import { parseNmap, parseNessus, parseBurp } from "../services/api";
-import { ArrowLeft, ArrowRight, Upload, CheckCircle, XCircle, Loader } from "lucide-react";
+import { parseNmap, parseNessus, parseBurp, getDemoSamples, getDemoDownloadUrl } from "../services/api";
+import { ArrowLeft, ArrowRight, Upload, CheckCircle, XCircle, Loader, Download, Sparkles } from "lucide-react";
 
 // ---------------------------------------------------------------------------
 // Per-tool panel
 // ---------------------------------------------------------------------------
-function ToolPanel({ tool, label, description, onParsed, findingCount, color }) {
+function ToolPanel({ tool, label, description, onParsed, findingCount, onLoadSample }) {
   const [text,     setText]     = useState("");
   const [file,     setFile]     = useState(null);
   const [loading,  setLoading]  = useState(false);
   const [error,    setError]    = useState("");
   const [success,  setSuccess]  = useState(false);
+
+  const isParsed = success || findingCount > 0;
 
   const parseFns = { nmap: parseNmap, nessus: parseNessus, burp: parseBurp };
 
@@ -57,7 +59,7 @@ function ToolPanel({ tool, label, description, onParsed, findingCount, color }) 
   const badgeColor  = { nmap: "bg-blue-900/40 text-blue-400", nessus: "bg-purple-900/40 text-purple-400", burp: "bg-orange-900/40 text-orange-400" };
 
   return (
-    <div className={`bg-slate-800 rounded-xl border ${success ? "border-emerald-500/50" : "border-slate-700"} overflow-hidden`}>
+    <div className={`bg-slate-800 rounded-xl border ${isParsed ? "border-emerald-500/50" : "border-slate-700"} overflow-hidden`}>
       {/* Header */}
       <div className={`flex items-center justify-between px-5 py-4 border-b border-slate-700`}>
         <div>
@@ -67,12 +69,32 @@ function ToolPanel({ tool, label, description, onParsed, findingCount, color }) 
           </div>
           <p className="text-slate-500 text-xs mt-0.5">{description}</p>
         </div>
-        {success && (
-          <div className="flex items-center gap-1.5 text-emerald-400 text-sm font-semibold">
-            <CheckCircle size={16} />
-            {findingCount} findings
-          </div>
-        )}
+        <div className="flex items-center gap-2.5">
+          <button
+            type="button"
+            onClick={async () => {
+              setError("");
+              const xml = await onLoadSample();
+              if (xml) { setText(xml); setFile(null); setSuccess(false); }
+            }}
+            className="text-xs text-blue-300 hover:text-blue-200 border border-blue-500/40 rounded-md px-2.5 py-1 bg-blue-950/30"
+          >
+            Load Sample XML
+          </button>
+          <a
+            href={getDemoDownloadUrl(tool)}
+            download
+            className="flex items-center gap-1 text-xs text-slate-300 hover:text-white border border-slate-600 rounded-md px-2.5 py-1 bg-slate-700/60"
+          >
+            <Download size={12} /> Download
+          </a>
+          {isParsed && (
+            <div className="flex items-center gap-1.5 text-emerald-400 text-sm font-semibold">
+              <CheckCircle size={16} />
+              {findingCount} findings
+            </div>
+          )}
+        </div>
       </div>
 
       <div className="p-5 space-y-3">
@@ -141,18 +163,73 @@ function ToolPanel({ tool, label, description, onParsed, findingCount, color }) 
 // ---------------------------------------------------------------------------
 export default function ImportScans() {
   const { parsedFindings, setParsedFindings, findings, setStep } = useReport();
+  const [demoCache, setDemoCache] = useState(null);
+  const [bulkLoading, setBulkLoading] = useState(false);
+  const [bulkError, setBulkError] = useState("");
 
   const totalParsed = findings.length;
 
+  const ensureDemo = async () => {
+    if (demoCache) return demoCache;
+    const data = await getDemoSamples();
+    setDemoCache(data);
+    return data;
+  };
+
+  const handleLoadSample = (tool) => async () => {
+    try {
+      const data = await ensureDemo();
+      return data.samples[tool];
+    } catch (err) {
+      setBulkError(err.response?.data?.error || "Failed to fetch sample XML");
+      return "";
+    }
+  };
+
+  const handleLoadAndParseAll = async () => {
+    setBulkLoading(true);
+    setBulkError("");
+    try {
+      const data = await ensureDemo();
+      const [nmapRes, nessusRes, burpRes] = await Promise.all([
+        parseNmap(data.samples.nmap),
+        parseNessus(data.samples.nessus),
+        parseBurp(data.samples.burp),
+      ]);
+      setParsedFindings("nmap", nmapRes.findings || []);
+      setParsedFindings("nessus", nessusRes.findings || []);
+      setParsedFindings("burp", burpRes.findings || []);
+    } catch (err) {
+      setBulkError(err.response?.data?.error || "Failed to parse demo scans");
+    } finally {
+      setBulkLoading(false);
+    }
+  };
+
   return (
     <div>
-      <div className="mb-6">
-        <h2 className="text-xl font-bold text-white mb-1">Import Scan Results</h2>
-        <p className="text-slate-400 text-sm">
-          Upload or paste XML output from your scanning tools. You can import from one or all three tools.
-          At least one tool is required.
-        </p>
+      <div className="mb-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <div>
+          <h2 className="text-xl font-bold text-white mb-1">Import Scan Results</h2>
+          <p className="text-slate-400 text-sm">
+            Upload or paste XML output from your scanning tools. At least one tool is required.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={handleLoadAndParseAll}
+          disabled={bulkLoading}
+          className="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2.5 rounded-lg text-sm font-semibold transition-colors disabled:opacity-50 shrink-0"
+        >
+          {bulkLoading ? <Loader size={15} className="animate-spin" /> : <Sparkles size={15} />}
+          Load &amp; Parse All 3 Demo Scans
+        </button>
       </div>
+      {bulkError && (
+        <div className="mb-4 flex items-center gap-2 text-red-400 text-sm bg-red-900/20 px-4 py-2.5 rounded-lg border border-red-500/30">
+          <XCircle size={14} /> {bulkError}
+        </div>
+      )}
 
       <div className="space-y-4">
         <ToolPanel
@@ -161,6 +238,7 @@ export default function ImportScans() {
           description="nmap -sV -sC -O --script vuln -oX scan.xml <target>"
           onParsed={(f) => setParsedFindings("nmap", f)}
           findingCount={parsedFindings.nmap.length}
+          onLoadSample={handleLoadSample("nmap")}
         />
         <ToolPanel
           tool="nessus"
@@ -168,6 +246,7 @@ export default function ImportScans() {
           description="Tenable Nessus .nessus XML export (Report → Export → Nessus)"
           onParsed={(f) => setParsedFindings("nessus", f)}
           findingCount={parsedFindings.nessus.length}
+          onLoadSample={handleLoadSample("nessus")}
         />
         <ToolPanel
           tool="burp"
@@ -175,6 +254,7 @@ export default function ImportScans() {
           description="Burp Scanner → Issues → Save selected issues (XML format)"
           onParsed={(f) => setParsedFindings("burp", f)}
           findingCount={parsedFindings.burp.length}
+          onLoadSample={handleLoadSample("burp")}
         />
       </div>
 

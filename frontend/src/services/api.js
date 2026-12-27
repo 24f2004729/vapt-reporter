@@ -93,4 +93,17 @@ export async function previewReport(engagement, findings) {
   return res.data;
 }
 
+// ---------------------------------------------------------------------------
+// Demo environment helpers (fictional RFC 5737 / example.com scan samples)
+// ---------------------------------------------------------------------------
+
+export async function getDemoSamples() {
+  const res = await api.get("/demo/samples");
+  return res.data;
+}
+
+export function getDemoDownloadUrl(tool) {
+  return `${BASE_URL}/demo/download/${tool}`;
+}
+
 export default api;

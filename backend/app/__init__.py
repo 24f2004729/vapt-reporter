@@ -36,8 +36,10 @@ def create_app(config_name: str = "default") -> Flask:
     # -----------------------------------------------------------------------
     from app.routes.parser import parser_bp
     from app.routes.report import report_bp
+    from app.routes.demo   import demo_bp
 
     app.register_blueprint(parser_bp, url_prefix="/api/parse")
     app.register_blueprint(report_bp, url_prefix="/api/report")
+    app.register_blueprint(demo_bp,   url_prefix="/api/demo")
 
     return app

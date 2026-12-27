@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues burpVersion="2026.8.1" exportTime="Thu Dec 10 14:22:00 UTC 2026">
+  <issue>
+    <serialNumber>9001001</serialNumber>
+    <type>1049088</type>
+    <name>SQL injection</name>
+    <host ip="203.0.113.10">https://portal.meridian.example.com</host>
+    <path>/api/v1/transactions/search</path>
+    <location>GET /api/v1/transactions/search?q= parameter 'q'</location>
+    <severity>Critical</severity>
+    <confidence>Certain</confidence>
+    <issueBackground>SQL injection occurs when untrusted input is concatenated directly into a database query without parameterization.</issueBackground>
+    <issueDetail>The 'q' query parameter produced a deterministic SQL syntax error when supplied a single quote and accepted a boolean tautology returning cross-account ledger rows.</issueDetail>
+    <remediationBackground>Use parameterized queries or ORM bound parameters for all database access.</remediationBackground>
+    <remediationDetail>Replace string-formatted SQL in TransactionRepository.search() with bound parameters and restrict DB account privileges.</remediationDetail>
+    <requestresponse>
+      <request base64="false">GET /api/v1/transactions/search?q=test' OR '1'='1 HTTP/1.1
+Host: portal.meridian.example.com
+Authorization: Bearer [REDACTED_DEMO_TOKEN]</request>
+      <response base64="false">HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"count": 48, "note": "Returned records outside authenticated account scope"}</response>
+    </requestresponse>
+  </issue>
+  <issue>
+    <serialNumber>9001002</serialNumber>
+    <type>5244416</type>
+    <name>Broken Object Level Authorization (IDOR)</name>
+    <host ip="203.0.113.10">https://portal.meridian.example.com</host>
+    <path>/api/v1/statements/1042</path>
+    <location>GET /api/v1/statements/{statementId}</location>
+    <severity>High</severity>
+    <confidence>Firm</confidence>
+    <issueBackground>Insecure Direct Object Reference (OWASP API1) allows authenticated users to access another user's resources by modifying object identifiers.</issueBackground>
+    <issueDetail>Authenticated as demo user A (id=101), changing statementId from 1041 to 1042 returned demo user B's monthly statement metadata with HTTP 200.</issueDetail>
+    <remediationBackground>Enforce server-side ownership checks on every resource lookup using the authenticated session identity.</remediationBackground>
+    <remediationDetail>Scope statement queries with WHERE id = :statementId AND owner_id = :authUserId and use non-sequential UUID identifiers.</remediationDetail>
+    <requestresponse>
+      <request base64="false">GET /api/v1/statements/1042 HTTP/1.1
+Host: portal.meridian.example.com
+Authorization: Bearer [REDACTED_USER_A_TOKEN]</request>
+      <response base64="false">HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"statement_id": 1042, "owner_id": 102, "month": "2026-11"}</response>
+    </requestresponse>
+  </issue>
+  <issue>
+    <serialNumber>9001003</serialNumber>
+    <type>2097920</type>
+    <name>Cross-site scripting (reflected)</name>
+    <host ip="203.0.113.10">https://portal.meridian.example.com</host>
+    <path>/help/search</path>
+    <location>GET /help/search parameter 'term'</location>
+    <severity>Medium</severity>
+    <confidence>Certain</confidence>
+    <issueBackground>Reflected XSS arises when user input is returned in an HTTP response without context-appropriate output encoding.</issueBackground>
+    <issueDetail>The 'term' parameter is echoed verbatim inside an HTML heading element, allowing script execution in a victim's browser session.</issueDetail>
+    <remediationBackground>HTML-encode untrusted output and deploy a strict Content-Security-Policy header.</remediationBackground>
+    <remediationDetail>Apply contextual encoding in the search results template and remove inline script allowances from CSP.</remediationDetail>
+    <requestresponse>
+      <request base64="false">GET /help/search?term=%3Csvg/onload=alert(1)%3E HTTP/1.1
+Host: portal.meridian.example.com</request>
+      <response base64="false">HTTP/1.1 200 OK
+Content-Type: text/html
+
+&lt;h3&gt;Results for: &lt;svg/onload=alert(1)&gt;&lt;/h3&gt;</response>
+    </requestresponse>
+  </issue>
+  <issue>
+    <serialNumber>9001004</serialNumber>
+    <type>5245344</type>
+    <name>Missing HTTP security headers and permissive CORS</name>
+    <host ip="203.0.113.10">https://portal.meridian.example.com</host>
+    <path>/api/v1/profile</path>
+    <location>Response headers on /api/v1/*</location>
+    <severity>Low</severity>
+    <confidence>Certain</confidence>
+    <issueBackground>Missing browser hardening headers and overly permissive CORS origins expand the blast radius of client-side and cross-origin attacks.</issueBackground>
+    <issueDetail>Responses omit Content-Security-Policy, X-Content-Type-Options, and Strict-Transport-Security headers and reflect arbitrary Origin headers.</issueDetail>
+    <remediationBackground>Configure explicit security headers and a strict CORS origin allowlist at the gateway.</remediationBackground>
+    <remediationDetail>Return HSTS, X-Content-Type-Options: nosniff, frame-ancestors 'none', and restrict Access-Control-Allow-Origin to approved domains.</remediationDetail>
+    <requestresponse>
+      <request base64="false">GET /api/v1/profile HTTP/1.1
+Host: portal.meridian.example.com
+Origin: https://untrusted.example.org</request>
+      <response base64="false">HTTP/1.1 200 OK
+Access-Control-Allow-Origin: https://untrusted.example.org
+Access-Control-Allow-Credentials: true</response>
+    </requestresponse>
+  </issue>
+</issues>

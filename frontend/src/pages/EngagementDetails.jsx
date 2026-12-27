@@ -4,8 +4,10 @@
 //  Step 1 — Fill in all engagement metadata before importing scans.
 // =============================================================================
 
+import { useState } from "react";
 import { useReport } from "../context/ReportContext";
-import { ArrowRight, FileText } from "lucide-react";
+import { getDemoSamples, parseNmap, parseNessus, parseBurp } from "../services/api";
+import { ArrowRight, FileText, Play, RotateCcw, Loader, Sparkles } from "lucide-react";
 
 const CLASSIFICATION_OPTIONS = [
   "CONFIDENTIAL",
@@ -83,9 +85,51 @@ function Select({ value, onChange, options }) {
 }
 
 export default function EngagementDetails() {
-  const { engagement, setEngagement, setStep } = useReport();
+  const { engagement, setEngagement, setParsedFindings, setStep, resetAll } = useReport();
+  const [demoLoading, setDemoLoading] = useState(false);
+  const [demoMode, setDemoMode] = useState("");
+  const [demoError, setDemoError] = useState("");
 
   const set = (key) => (val) => setEngagement({ [key]: val });
+
+  const handleFillDemo = async () => {
+    setDemoLoading(true);
+    setDemoMode("fill");
+    setDemoError("");
+    try {
+      const demo = await getDemoSamples();
+      setEngagement(demo.engagement);
+    } catch (err) {
+      setDemoError(err.response?.data?.error || "Could not load demo data from backend");
+    } finally {
+      setDemoLoading(false);
+      setDemoMode("");
+    }
+  };
+
+  const handleRunFullDemo = async () => {
+    setDemoLoading(true);
+    setDemoMode("full");
+    setDemoError("");
+    try {
+      const demo = await getDemoSamples();
+      setEngagement(demo.engagement);
+      const [nmapRes, nessusRes, burpRes] = await Promise.all([
+        parseNmap(demo.samples.nmap),
+        parseNessus(demo.samples.nessus),
+        parseBurp(demo.samples.burp),
+      ]);
+      setParsedFindings("nmap", nmapRes.findings || []);
+      setParsedFindings("nessus", nessusRes.findings || []);
+      setParsedFindings("burp", burpRes.findings || []);
+      setStep(2);
+    } catch (err) {
+      setDemoError(err.response?.data?.error || "Full demo simulation failed — please retry");
+    } finally {
+      setDemoLoading(false);
+      setDemoMode("");
+    }
+  };
 
   const toggleTool = (tool) => {
     const current = engagement.tools_used || [];
@@ -109,6 +153,49 @@ export default function EngagementDetails() {
         <p className="text-slate-400 text-sm">
           Fill in the details about this penetration test engagement. These appear on the cover page and throughout the report.
         </p>
+      </div>
+
+      {/* Built-in Demo Environment Banner */}
+      <div className="mb-6 bg-slate-800/90 border border-blue-500/40 rounded-xl p-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <div>
+          <div className="flex items-center gap-2 text-blue-300 font-semibold text-sm">
+            <Sparkles size={15} />
+            Live Demo Environment (Synthetic RFC 5737 Scans)
+          </div>
+          <p className="text-slate-400 text-xs mt-0.5">
+            Prefill Meridian FinTech sample metadata or parse Nmap, Nessus &amp; Burp Suite scans through the real backend APIs in one click.
+          </p>
+          {demoError && <p className="text-red-400 text-xs mt-1">{demoError}</p>}
+        </div>
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={handleFillDemo}
+            disabled={demoLoading}
+            className="flex items-center gap-1.5 bg-slate-700 hover:bg-slate-600 text-white px-3.5 py-2 rounded-lg text-xs font-medium border border-slate-600 disabled:opacity-50"
+          >
+            {demoLoading && demoMode === "fill" ? <Loader size={13} className="animate-spin" /> : <FileText size={13} />}
+            Fill Details Only
+          </button>
+          <button
+            type="button"
+            onClick={handleRunFullDemo}
+            disabled={demoLoading}
+            className="flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white px-3.5 py-2 rounded-lg text-xs font-semibold disabled:opacity-50"
+          >
+            {demoLoading && demoMode === "full" ? <Loader size={13} className="animate-spin" /> : <Play size={13} />}
+            Run Full Demo (16 Findings)
+          </button>
+          <button
+            type="button"
+            onClick={() => { resetAll(); setDemoError(""); }}
+            disabled={demoLoading}
+            className="flex items-center gap-1.5 bg-slate-900 hover:bg-slate-700 text-slate-300 px-3 py-2 rounded-lg text-xs border border-slate-700 disabled:opacity-50"
+            title="Reset all fields and imported findings"
+          >
+            <RotateCcw size={13} /> Reset
+          </button>
+        </div>
       </div>
 
       <div className="space-y-6">

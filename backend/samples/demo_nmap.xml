@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<nmaprun scanner="nmap" args="nmap -sV -sC -O --script vuln -oX demo_nmap.xml 203.0.113.0/24" startstr="2026-12-10 09:30:00 UTC" version="7.95">
+  <scaninfo type="syn" protocol="tcp" numservices="1000"/>
+  <host>
+    <status state="up" reason="syn-ack"/>
+    <address addr="203.0.113.10" addrtype="ipv4"/>
+    <hostnames>
+      <hostname name="edge-web-01.meridian.example.com" type="PTR"/>
+    </hostnames>
+    <os>
+      <osmatch name="Ubuntu Linux 22.04 LTS (kernel 5.15)" accuracy="96"/>
+    </os>
+    <ports>
+      <port protocol="tcp" portid="22">
+        <state state="open"/>
+        <service name="ssh" product="OpenSSH" version="8.9p1"/>
+      </port>
+      <port protocol="tcp" portid="80">
+        <state state="open"/>
+        <service name="http" product="Apache httpd" version="2.4.49"/>
+        <script id="http-vuln-cve2021-41773" output="VULNERABLE: Path traversal and remote code execution in Apache HTTP Server 2.4.49 (CVE-2021-41773). Unauthenticated requests to /cgi-bin/.%2e/ expose /etc/passwd."/>
+      </port>
+      <port protocol="tcp" portid="443">
+        <state state="open"/>
+        <service name="https" product="nginx" version="1.22.1"/>
+        <script id="ssl-poodle" output="VULNERABLE: SSLv3 CBC cipher suites enabled, exposing clients to POODLE information disclosure attacks (CVE-2014-3566)."/>
+      </port>
+    </ports>
+  </host>
+  <host>
+    <status state="up" reason="syn-ack"/>
+    <address addr="203.0.113.24" addrtype="ipv4"/>
+    <hostnames>
+      <hostname name="cache-01.meridian.example.com" type="PTR"/>
+    </hostnames>
+    <os>
+      <osmatch name="Linux 5.x" accuracy="94"/>
+    </os>
+    <ports>
+      <port protocol="tcp" portid="6379">
+        <state state="open"/>
+        <service name="redis" product="Redis key-value store" version="6.0.9"/>
+      </port>
+      <port protocol="tcp" portid="445">
+        <state state="open"/>
+        <service name="microsoft-ds" product="Samba smbd" version="4.13"/>
+      </port>
+      <port protocol="tcp" portid="23">
+        <state state="open"/>
+        <service name="telnet" product="Linux telnetd" version="0.17"/>
+      </port>
+    </ports>
+  </host>
+</nmaprun>

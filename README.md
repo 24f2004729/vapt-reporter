@@ -1,10 +1,15 @@
 # VAPT Report Generator
 
-[![Live on Vercel](https://img.shields.io/badge/Vercel-Live%20Demo-black?style=flat&logo=vercel&logoColor=white)](https://vapt-reporter-web.vercel.app)
-
-> **Live Demo:** [https://vapt-reporter-web.vercel.app](https://vapt-reporter-web.vercel.app) (React 18 frontend + Flask/ReportLab backend deployed via Vercel Services; stateless, zero setup required)
-
 A full stack web application that parses scan output from **Nmap**, **Nessus**, and **Burp Suite Pro** and generates a professional PDF penetration test report — in 4 steps.
+
+---
+
+## Interactive Demo Mode
+
+Run the complete 4-step workflow live with zero setup using synthetic RFC 5737 (`203.0.113.0/24`) scan files:
+- Click **Run Full Demo (16 Findings)** on Step 1 to prefill engagement details, parse synthetic Nmap, Nessus, and Burp Suite XML scans through the real Flask parsers, and jump straight to finding review.
+- Or click **Load Sample XML** / **Download** inside each Step 2 panel to demonstrate live pasting or file uploads.
+- See [`DEMO_GUIDE.md`](DEMO_GUIDE.md) for a timed 15-20 minute presentation script and architecture Q&A.
 
 ---
 

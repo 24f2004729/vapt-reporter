@@ -27,7 +27,7 @@ class Config:
     # -----------------------------------------------------------------------
     # PDF generation
     # -----------------------------------------------------------------------
-    PDF_OUTPUT_DIR = os.path.join(os.path.dirname(__file__), "generated")
+    PDF_OUTPUT_DIR = "/tmp/generated" if os.environ.get("VERCEL") else os.path.join(os.path.dirname(__file__), "generated")
     COMPANY_NAME   = os.environ.get("COMPANY_NAME", "CyberSec Consultants")
 
     # -----------------------------------------------------------------------
